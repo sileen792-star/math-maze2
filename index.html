@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متاهة الاقترانات</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#101827;
+ color:white;
+ font-family:Arial,Tahoma,sans-serif;
+ min-height:100vh;
+ padding:18px 14px;
+}
+
+.app{max-width:480px;margin:auto}
+
+header{text-align:center;padding:12px 0 20px}
+
+h1{color:#00e5ff;font-size:27px;margin:8px}
+
+.subtitle{color:#b9c8d8;font-size:14px}
+
+.card{
+ background:#1c2b40;
+ border:1px solid #34465d;
+ border-radius:18px;
+ padding:18px;
+ margin:12px 0;
+}
+
+.progress{
+ height:9px;
+ background:#34465d;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0;
+}
+
+.bar{
+ height:100%;
+ background:#00e5ff;
+ width:0%;
+ transition:.4s;
+}
+
+.room{
+ color:#ffd700;
+ font-weight:bold;
+ text-align:center;
+}
+
+.story{
+ text-align:center;
+ color:#d7e4f2;
+ line-height:1.8;
+}
+
+.formula{
+ direction:ltr;
+ unicode-bidi:isolate;
+ text-align:center;
+ color:#00e5ff;
+ font-size:22px;
+ font-weight:bold;
+ margin:16px 0;
+ line-height:1.9;
+}
+
+.formula sup{
+ font-size:.65em;
+ vertical-align:super;
+ line-height:0;
+}
+
+.formula .equation{
+ direction:ltr;
+ unicode-bidi:isolate;
+ display:inline-block;
+}
+
+.question{
+ font-size:19px;
+ text-align:center;
+ line-height:1.8;
+}
+
+.options{
+ display:grid;
+ gap:10px;
+ margin-top:18px;
+}
+
+button{
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+ font-family:inherit;
+}
+
+.option{
+ background:#263b55;
+ color:white;
+ border:1px solid #49627e;
+ text-align:right;
+}
+
+.option:active{transform:scale(.98)}
+
+.option:disabled{opacity:.7}
+
+.mainbtn{
+ background:#2471a3;
+ color:white;
+ width:100%;
+ margin-top:12px;
+}
+
+.feedback{
+ text-align:center;
+ font-size:17px;
+ font-weight:bold;
+ line-height:1.8;
+ margin:12px 0;
+ min-height:28px;
+}
+
+.good{color:#27ae60}
+.bad{color:#ff7066}
+.gold{color:#ffd700}
+
+.door-area{
+ text-align:center;
+ padding:12px;
+}
+
+.door-frame{
+ width:116px;
+ height:160px;
+ margin:10px auto;
+ border:8px solid #ffd700;
+ border-radius:9px 9px 2px 2px;
+ background:#00e5ff;
+ box-shadow:0 0 24px #00e5ff;
+ perspective:500px;
+ position:relative;
+}
+
+.door{
+ position:absolute;
+ inset:0;
+ background:#f39c12;
+ border:3px solid #ffe0a0;
+ transform-origin:right;
+ transition:transform 1.5s ease;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#7b3d00;
+ font-size:27px;
+}
+
+.door.open{transform:rotateY(-110deg)}
+
+.key{
+ font-size:18px;
+ color:#ffd700;
+ text-align:center;
+}
+
+.hidden{display:none!important}
+
+.final-title{
+ font-size:27px;
+ color:#ffd700;
+ text-align:center;
+}
+
+.small{
+ font-size:13px;
+ color:#b8c7d8;
+ text-align:center;
+ line-height:1.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+ <div style="font-size:38px">🗝️</div>
+ <h1>متاهة الاقترانات</h1>
+ <div class="subtitle">رحلتك عبر غرف الرياضيات التسع</div>
+</header>
+
+<div class="card" id="game">
+
+ <div class="room" id="roomName"></div>
+
+ <div class="progress">
+  <div class="bar" id="bar"></div>
+ </div>
+
+ <div class="small" id="count"></div>
+
+ <p class="story" id="story"></p>
+
+ <div class="formula" id="formula"></div>
+
+ <div class="question" id="question"></div>
+
+ <div class="options" id="options"></div>
+
+ <div class="feedback" id="feedback"></div>
+
+ <div id="doorArea" class="door-area hidden">
+
+  <div class="key" id="keyText"></div>
+
+  <div class="door-frame">
+   <div class="door" id="door">✦</div>
+  </div>
+
+  <div class="small">أُضيئت البوابة! يمكنك متابعة الرحلة.</div>
+
+  <button class="mainbtn" id="nextBtn" onclick="nextRoom()">
+   الغرفة التالية ←
+  </button>
+
+ </div>
+</div>
+
+<div class="card hidden" id="victory">
+
+ <div class="final-title">🏆 لقد نجحت!</div>
+
+ <p class="question">اجتزت غرف متاهة الاقترانات التسع!</p>
+
+ <p class="story">جمعت جميع المفاتيح وفتحت بوابة الخروج.</p>
+
+ <div style="text-align:center;font-size:55px">🚪✨</div>
+
+ <button class="mainbtn" onclick="restart()">
+  العب من جديد
+ </button>
+
+</div>
+
+<p class="small">متاهة الاقترانات | مشروع رياضيات الصف العاشر</p>
+
+</div>
+
+<script>
+
+const rooms = [
+
+{
+ name:"الغرفة الأولى: الانسحاب",
+ story:"أنت داخل مختبر سري! والبوابة مغلقة.",
+ formula:"ق(س) = س²<br>ل(س) = س² + ٤",
+ q:"ما نوع التحويل الذي حدث؟",
+ opts:[
+ "١) للأعلى أربع وحدات",
+ "٢) للأسفل أربع وحدات",
+ "٣) لليمين أربع وحدات",
+ "٤) لليسار أربع وحدات"
+ ],
+ ans:0,
+ key:"مفتاح الانسحاب",
+ practice:[
+ [
+ "ل(س) = ق(س) + ٥",
+ "ما نوع الانسحاب؟",
+ ["١) للأعلى خمس وحدات","٢) للأسفل خمس وحدات","٣) لليمين خمس وحدات","٤) لليسار خمس وحدات"],
+ 0
+ ],
+ [
+ "ل(س) = ق(س) − ٣",
+ "ما نوع الانسحاب؟",
+ ["١) للأعلى ثلاث وحدات","٢) للأسفل ثلاث وحدات","٣) لليمين ثلاث وحدات","٤) لليسار ثلاث وحدات"],
+ 1
+ ],
+ [
+ "ل(س) = ق(س) + ٢",
+ "ما نوع الانسحاب؟",
+ ["١) للأعلى وحدتين","٢) للأسفل وحدتين","٣) لليمين وحدتين","٤) لليسار وحدتين"],
+ 0
+ ]
+},
+
+{
+ name:"الغرفة الثانية: الانعكاس",
+ story:"وجدت مرآة رياضية غامضة. اكتشف التحويل لفتح الباب.",
+ formula:"ق(س) = س²<br>ل(س) = −س²",
+ q:"ما التحويل الذي حدث؟",
+ opts:[
+ "١) انعكاس حول محور الصادات",
+ "٢) انسحاب إلى الأعلى",
+ "٣) انعكاس حول محور السينات",
+ "٤) انسحاب إلى اليمين"
+ ],
+ ans:2,
+ key:"مفتاح الانعكاس",
+ practice:[
+ [
+ "ل(س) = −ق(س)",
+ "ما نوع التحويل؟",
+ ["١) انعكاس حول محور السينات","٢) انعكاس حول محور الصادات","٣) انسحاب للأعلى","٤) انسحاب لليمين"],
+ 0
+ ],
+ [
+ "ق(س) = س³، ول(س) = −ق(س)",
+ "ما التحويل؟",
+ ["١) حول محور الصادات","٢) حول محور السينات","٣) للأعلى","٤) لليمين"],
+ 1
+ ],
+ [
+ "ل(س) = −ق(س)",
+ "حول أي محور يحدث الانعكاس؟",
+ ["١) محور الصادات","٢) محور السينات","٣) لا يوجد انعكاس","٤) المحوران"],
+ 1
+ ]
+},
+
+{
+ name:"الغرفة الثالثة: إشارة الاقتران",
+ story:"البوابة لا تستجيب إلا إذا عرفت متى تكون القيمة موجبة.",
+ formula:"ق(س) = س − ٢",
+ q:"متى تكون قيمة الاقتران موجبة؟",
+ opts:[
+ "١) س أصغر من ٢",
+ "٢) س أكبر من ٢",
+ "٣) س يساوي ٢",
+ "٤) لجميع قيم س"
+ ],
+ ans:1,
+ key:"مفتاح الإشارة",
+ practice:[
+ [
+ "ق(س) = س − ٤",
+ "متى يكون الاقتران موجبًا؟",
+ ["١) س > ٤","٢) س < ٤","٣) س = ٤","٤) س = ٠"],
+ 0
+ ],
+ [
+ "ق(س) = س + ٣",
+ "متى يكون الاقتران سالبًا؟",
+ ["١) س > −٣","٢) س < −٣","٣) س = −٣","٤) س > ٣"],
+ 1
+ ],
+ [
+ "ق(س) = س − ١",
+ "متى تكون قيمة الاقتران صفرًا؟",
+ ["١) س = ٠","٢) س = ٢","٣) س = ١","٤) س = −١"],
+ 2
+ ]
+},
+
+{
+ name:"الغرفة الرابعة: حل المتباينات",
+ story:"أمامك قفل لا يفتح إلا بمجموعة الحل الصحيحة.",
+ formula:"٢س + ٣ > ٧",
+ q:"ما مجموعة الحل؟",
+ opts:[
+ "١) س أكبر من ٢",
+ "٢) س أصغر من ٢",
+ "٣) س أكبر من ٥",
+ "٤) س أصغر من ٥"
+ ],
+ ans:0,
+ key:"مفتاح المتباينات",
+ practice:[
+ [
+ "س + ٢ > ٥",
+ "ما مجموعة الحل؟",
+ ["١) س > ٣","٢) س < ٣","٣) س > ٧","٤) س < ٧"],
+ 0
+ ],
+ [
+ "٣س < ١٢",
+ "ما مجموعة الحل؟",
+ ["١) س > ٤","٢) س < ٤","٣) س = ٤","٤) س > ١٢"],
+ 1
+ ],
+ [
+ "٢س − ٤ ≥ ٦",
+ "ما مجموعة الحل؟",
+ ["١) س ≤ ٥","٢) س < ٥","٣) س ≥ ٥","٤) س > ٣"],
+ 2
+ ]
+},
+
+{
+ name:"الغرفة الخامسة: الاقترانات متعددة القاعدة",
+ story:"لكل مجال قاعدة مختلفة. اختر القاعدة المناسبة.",
+ formula:"ق(س) = { س + ٢ ، س < ٣<br>　　　　٢س ، س ≥ ٣",
+ q:"ما قيمة ق(٤)؟",
+ opts:[
+ "١) ستة",
+ "٢) أربعة",
+ "٣) ثمانية",
+ "٤) ثلاثة"
+ ],
+ ans:2,
+ key:"مفتاح القواعد",
+ practice:[
+ [
+ "ق(س) = س + ١ عندما س < ٣<br>ق(س) = ٢س عندما س ≥ ٣",
+ "ما قيمة ق(٢)؟",
+ ["١) ٢","٢) ٣","٣) ٤","٤) ٥"],
+ 1
+ ],
+ [
+ "ق(س) = س + ١ عندما س < ٣<br>ق(س) = ٢س عندما س ≥ ٣",
+ "ما قيمة ق(٥)؟",
+ ["١) ٥","٢) ٦","٣) ١٠","٤) ١٢"],
+ 2
+ ],
+ [
+ "ق(س) = س + ٤ عندما س < ٥<br>ق(س) = ٢س عندما س ≥ ٥",
+ "ما قيمة ق(٣)؟",
+ ["١) ٣","٢) ٤","٣) ٧","٤) ١٠"],
+ 2
+ ]
+},
+
+{
+ name:"الغرفة السادسة: القيمة المطلقة",
+ story:"حل معادلة القيمة المطلقة لتحرير المفتاح.",
+
+ // تم ضبط اتجاه المعادلة لمنع اختفاء علامات القيمة المطلقة
+ formula:'<span class="equation">|س − ٣| = ٢</span>',
+
+ q:"ما قيم س التي تحقق المعادلة؟",
+
+ opts:[
+ "١) ٣ و ٢",
+ "٢) ١ و ٣",
+ "٣) ١ و ٥",
+ "٤) ٢ و ٥"
+ ],
+
+ ans:2,
+ key:"مفتاح القيمة المطلقة",
+
+ practice:[
+ [
+ '<span class="equation">|س| = ٤</span>',
+ "ما الحل؟",
+ ["١) ٤ فقط","٢) −٤ فقط","٣) ٤ و −٤","٤) ٠ و ٤"],
+ 2
+ ],
+ [
+ '<span class="equation">|س − ٢| = ٣</span>',
+ "ما الحل؟",
+ ["١) ٥ و −١","٢) ٣ و ٢","٣) ١ و ٥","٤) −٥ و ١"],
+ 0
+ ],
+ [
+ '<span class="equation">|س + ١| = ٢</span>',
+ "ما الحل؟",
+ ["١) ٣ و −١","٢) −٣ و ١","٣) ٢ و −٢","٤) −١ و ٢"],
+ 1
+ ]
+},
+
+{
+ name:"الغرفة السابعة: أكبر عدد صحيح",
+ story:"اكتشف المجال الذي يعطي القيمة المطلوبة.",
+ formula:"ق(س) = [س]<br>ق(س) = −٢",
+ q:"أي مجال يحقق هذه القيمة؟",
+ opts:[
+ "١) −٢ < س ≤ −١",
+ "٢) −٢ ≤ س < −١",
+ "٣) −٣ ≤ س < −٢",
+ "٤) −١ ≤ س < ٠"
+ ],
+ ans:1,
+ key:"مفتاح أكبر عدد صحيح",
+ practice:[
+ [
+ "[٣٫٧]",
+ "ما قيمة أكبر عدد صحيح؟",
+ ["١) ٣","٢) ٤","٣) ٣٫٧","٤) ٢"],
+ 0
+ ],
+ [
+ "[−١٫٢]",
+ "ما قيمة أكبر عدد صحيح؟",
+ ["١) −١","٢) −٢","٣) ٠","٤) ١"],
+ 1
+ ],
+ [
+ "[س] = ٢",
+ "ما المجال؟",
+ ["١) ١ ≤ س < ٢","٢) ٢ < س ≤ ٣","٣) ٢ ≤ س < ٣","٤) ٣ ≤ س < ٤"],
+ 2
+ ]
+},
+
+{
+ name:"الغرفة الثامنة: الاقتران الأسي",
+ story:"استخدم خواص الأسس لتعرف قيمة المتغير.",
+
+ // تم استبدال علامة ^ بأس حقيقي مرتفع
+ formula:"ق(س) = ٢<sup>س</sup><br>ق(س) = ٣٢",
+
+ q:"ما قيمة س؟",
+
+ opts:[
+ "١) ٣",
+ "٢) ٤",
+ "٣) ٦",
+ "٤) ٥"
+ ],
+
+ ans:3,
+ key:"مفتاح الاقتران الأسي",
+
+ practice:[
+ [
+ "٢<sup>س</sup> = ٨",
+ "ما قيمة س؟",
+ ["١) ٢","٢) ٣","٣) ٤","٤) ٥"],
+ 1
+ ],
+ [
+ "٣<sup>س</sup> = ٢٧",
+ "ما قيمة س؟",
+ ["١) ٢","٢) ٤","٣) ٣","٤) ٥"],
+ 2
+ ],
+ [
+ "٥<sup>س</sup> = ٢٥",
+ "ما قيمة س؟",
+ ["١) ١","٢) ٣","٣) ٤","٤) ٢"],
+ 3
+ ]
+},
+
+{
+ name:"الغرفة التاسعة: الاقتران اللوغاريتمي",
+ story:"وصلت إلى البوابة الأخيرة. حل المعادلة اللوغاريتمية.",
+ formula:"ق(س) = لو₂(س)<br>ق(س) = ٣",
+ q:"ما قيمة س؟",
+ opts:[
+ "١) ٦",
+ "٢) ٨",
+ "٣) ٩",
+ "٤) ٥"
+ ],
+ ans:1,
+ key:"مفتاح الاقتران اللوغاريتمي",
+ practice:[
+ [
+ "لو₂(س) = ٢",
+ "ما قيمة س؟",
+ ["١) ٢","٢) ٤","٣) ٦","٤) ٨"],
+ 1
+ ],
+ [
+ "لو₃(س) = ٢",
+ "ما قيمة س؟",
+ ["١) ٣","٢) ٦","٣) ٩","٤) ٢"],
+ 2
+ ],
+ [
+ "لو₁₀(س) = ١",
+ "ما قيمة س؟",
+ ["١) ١٠","٢) ١٠٠","٣) ١","٤) ٢"],
+ 0
+ ]
+}
+
+];
+
+let roomIndex=0;
+let mode="main";
+let practiceIndex=0;
+let keys=0;
+let locked=false;
+
+const $=id=>document.getElementById(id);
+
+function render(){
+
+ const r=rooms[roomIndex];
+
+ locked=false;
+
+ $("roomName").textContent=r.name;
+
+ $("bar").style.width=(roomIndex/9*100)+"%";
+
+ $("count").textContent="المفاتيح: "+keys+" من ٩";
+
+ $("story").textContent=
+ mode==="main"
+ ?r.story
+ :"تدريب علاجي: أجب عن الأسئلة لتتعلم هذا الدرس.";
+
+ $("formula").innerHTML=
+ mode==="main"
+ ?r.formula
+ :r.practice[practiceIndex][0];
+
+ $("question").innerHTML=
+ mode==="main"
+ ?r.q
+ :r.practice[practiceIndex][1];
+
+ $("feedback").textContent=
+ mode==="main"
+ ?""
+ :"السؤال التدريبي "+(practiceIndex+1)+" من ٣";
+
+ $("feedback").className="feedback";
+
+ $("doorArea").classList.add("hidden");
+
+ $("options").innerHTML="";
+
+ const opts=
+ mode==="main"
+ ?r.opts
+ :r.practice[practiceIndex][2];
+
+ opts.forEach((op,i)=>{
+
+  const b=document.createElement("button");
+
+  b.className="option";
+
+  b.textContent=op;
+
+  b.onclick=()=>answer(i);
+
+  $("options").appendChild(b);
+
+ });
+
+}
+
+function answer(choice){
+
+ if(locked)return;
+
+ const r=rooms[roomIndex];
+
+ const correct=
+ mode==="main"
+ ?r.ans
+ :r.practice[practiceIndex][3];
+
+ if(choice===correct){
+
+  if(mode==="practice"){
+
+   $("feedback").textContent="أحسنت! إجابة صحيحة.";
+
+   $("feedback").className="feedback good";
+
+   practiceIndex++;
+
+   locked=true;
+
+   setTimeout(()=>{
+
+    if(practiceIndex>=3){
+
+     mode="main";
+     practiceIndex=0;
+
+     $("feedback").textContent="أكملت التدريبات! عد إلى سؤال الغرفة.";
+
+     render();
+
+     $("feedback").textContent="أكملت التدريبات! عد إلى سؤال الغرفة.";
+
+     $("feedback").className="feedback good";
+
+    }else{
+
+     render();
+
+    }
+
+   },800);
+
+  }else{
+
+   locked=true;
+
+   keys++;
+
+   $("feedback").textContent="إجابة صحيحة! حصلت على المفتاح.";
+
+   $("feedback").className="feedback good";
+
+   $("options").innerHTML="";
+
+   $("doorArea").classList.remove("hidden");
+
+   $("keyText").textContent="🗝️ "+r.key;
+
+   $("door").classList.remove("open");
+
+   setTimeout(()=>$("door").classList.add("open"),250);
+
+   $("bar").style.width=((roomIndex+1)/9*100)+"%";
+
+   $("count").textContent="المفاتيح: "+keys+" من ٩";
+
+   $("nextBtn").textContent=
+   roomIndex===8
+   ?"افتح بوابة الخروج"
+   :"الغرفة التالية ←";
+
+  }
+
+ }else{
+
+  if(mode==="practice"){
+
+   $("feedback").textContent="ليست صحيحة. حاول مرة أخرى في السؤال نفسه.";
+
+   $("feedback").className="feedback bad";
+
+  }else{
+
+   mode="practice";
+
+   practiceIndex=0;
+
+   render();
+
+   $("feedback").textContent="إجابة خاطئة! عليك حل ٣ أسئلة تدريبية في هذا الدرس.";
+
+   $("feedback").className="feedback bad";
+
+  }
+
+ }
+
+}
+
+function nextRoom(){
+
+ if(roomIndex===8){
+
+  $("game").classList.add("hidden");
+
+  $("victory").classList.remove("hidden");
+
+  return;
+
+ }
+
+ roomIndex++;
+
+ mode="main";
+
+ practiceIndex=0;
+
+ render();
+
+}
+
+function restart(){
+
+ roomIndex=0;
+
+ mode="main";
+
+ practiceIndex=0;
+
+ keys=0;
+
+ $("victory").classList.add("hidden");
+
+ $("game").classList.remove("hidden");
+
+ render();
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
